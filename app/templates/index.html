@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="grid two">
+    <article class="card">
+        <h2>Оформление новой заявки</h2>
+        <form method="post" action="/requests" class="stack">
+            <label>
+                ФИО клиента
+                <input type="text" name="client_name" required>
+            </label>
+            <label>
+                Телефон клиента
+                <input type="text" name="client_phone" required>
+            </label>
+            <label>
+                Модель устройства
+                <input type="text" name="device_model" required>
+            </label>
+            <label>
+                Описание неисправности
+                <textarea name="problem_description" rows="5" required></textarea>
+            </label>
+            <button type="submit">Отправить заявку</button>
+        </form>
+    </article>
+
+    <article class="card">
+        <h2>Что реализовано</h2>
+        <ul>
+            <li>создание заявки через веб-форму;</li>
+            <li>хранение данных в SQLite;</li>
+            <li>изменение статуса заявки;</li>
+            <li>проверка статуса по номеру;</li>
+            <li>добавление отзыва;</li>
+            <li>подготовка проекта к Git и GitHub.</li>
+        </ul>
+    </article>
+</section>
+
+<section class="card">
+    <h2>Список заявок</h2>
+    {% if requests %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Клиент</th>
+                    <th>Телефон</th>
+                    <th>Устройство</th>
+                    <th>Проблема</th>
+                    <th>Статус</th>
+                    <th>Изменить статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in requests %}
+                <tr>
+                    <td>{{ item["id"] }}</td>
+                    <td>{{ item["client_name"] }}</td>
+                    <td>{{ item["client_phone"] }}</td>
+                    <td>{{ item["device_model"] }}</td>
+                    <td>{{ item["problem_description"] }}</td>
+                    <td><span class="badge">{{ item["status"] }}</span></td>
+                    <td>
+                        <form method="post" action="/requests/{{ item['id'] }}/status" class="inline-form">
+                            <select name="status">
+                                <option {% if item['status'] == 'Новая' %}selected{% endif %}>Новая</option>
+                                <option {% if item['status'] == 'В работе' %}selected{% endif %}>В работе</option>
+                                <option {% if item['status'] == 'Готова' %}selected{% endif %}>Готова</option>
+                                <option {% if item['status'] == 'Выдана' %}selected{% endif %}>Выдана</option>
+                            </select>
+                            <button type="submit">Сохранить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>Пока заявок нет. Создайте первую заявку через форму выше.</p>
+    {% endif %}
+</section>
+{% endblock %}
