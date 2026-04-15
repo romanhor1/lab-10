@@ -25,16 +25,39 @@
     </article>
 
     <article class="card">
-        <h2>Что реализовано</h2>
-        <ul>
-            <li>создание заявки через веб-форму;</li>
-            <li>хранение данных в SQLite;</li>
-            <li>изменение статуса заявки;</li>
-            <li>проверка статуса по номеру;</li>
-            <li>добавление отзыва;</li>
-            <li>подготовка проекта к Git и GitHub.</li>
-        </ul>
+        <h2>Планировщик задач</h2>
+        <div class="details compact">
+            <p><strong>Статус:</strong> <span class="badge">{{ scheduler_state["status"] }}</span></p>
+            <p><strong>Интервал проверки:</strong> каждые {{ interval_seconds }} сек.</p>
+            <p><strong>Порог удаления:</strong> заявки со статусом «Выдана» старше {{ ttl_seconds }} сек.</p>
+            <p><strong>Запущен с:</strong> {{ scheduler_state["started_at"] or 'ещё не запущен' }}</p>
+            <p><strong>Последний запуск:</strong> {{ scheduler_state["last_run_at"] or 'ещё не выполнялся' }}</p>
+            <p><strong>Удалено за последний запуск:</strong> {{ scheduler_state["last_deleted"] }}</p>
+            <p><strong>Всего удалено:</strong> {{ scheduler_state["total_deleted"] }}</p>
+            <p><strong>Количество запусков:</strong> {{ scheduler_state["runs"] }}</p>
+        </div>
+        <div class="action-grid">
+            <form method="post" action="/requests/test-old">
+                <button type="submit">Создать тестовую старую заявку</button>
+            </form>
+            <form method="post" action="/requests/cleanup-now">
+                <button type="submit" class="secondary">Запустить очистку вручную</button>
+            </form>
+        </div>
+        <p class="hint">Для демонстрации сначала создайте тестовую старую заявку, затем подождите один цикл планировщика или нажмите кнопку ручной очистки.</p>
     </article>
+</section>
+
+<section class="card">
+    <h2>Что реализовано в лабораторной №10</h2>
+    <ul>
+        <li>создание заявки через веб-форму;</li>
+        <li>хранение данных в SQLite;</li>
+        <li>изменение статуса заявки;</li>
+        <li>проверка статуса по номеру;</li>
+        <li>добавление отзыва;</li>
+        <li>автоматическое удаление старых завершённых заявок планировщиком.</li>
+    </ul>
 </section>
 
 <section class="card">
@@ -50,6 +73,7 @@
                     <th>Устройство</th>
                     <th>Проблема</th>
                     <th>Статус</th>
+                    <th>Создана</th>
                     <th>Изменить статус</th>
                 </tr>
             </thead>
@@ -62,6 +86,7 @@
                     <td>{{ item["device_model"] }}</td>
                     <td>{{ item["problem_description"] }}</td>
                     <td><span class="badge">{{ item["status"] }}</span></td>
+                    <td>{{ item["created_at"] }}</td>
                     <td>
                         <form method="post" action="/requests/{{ item['id'] }}/status" class="inline-form">
                             <select name="status">
